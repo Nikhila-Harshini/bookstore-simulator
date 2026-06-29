@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookstore Simulator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background: #f5f0e8;
+            color: #2c2416;
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #8b6914;
+            padding-bottom: 1rem;
+        }
+        h1 { color: #5c3d1e; font-size: 2rem; }
+        .stats {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            color: #6b5a3e;
+        }
+        .alert {
+            max-width: 800px;
+            margin: 0 auto 1.5rem;
+            padding: 0.75rem 1rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .book-card {
+            background: #fff;
+            border: 1px solid #d4c9b0;
+            border-radius: 6px;
+            padding: 1.25rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        }
+        .book-card h2 { font-size: 1.15rem; color: #3d2b1f; margin-bottom: 0.25rem; }
+        .book-card .author { color: #7a6a52; font-style: italic; margin-bottom: 0.75rem; }
+        .book-card .price { font-weight: bold; color: #5c3d1e; font-size: 1.1rem; }
+        .book-card .stock { font-size: 0.9rem; color: #6b5a3e; margin: 0.5rem 0 1rem; }
+        .book-card .stock.low { color: #c0392b; font-weight: bold; }
+        .btn {
+            display: inline-block;
+            background: #5c3d1e;
+            color: #fff;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+        .btn:hover { background: #7a5230; }
+        .btn:disabled, .btn.disabled {
+            background: #b0a090;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Bookstore Simulator</h1>
+    </header>
+
+    <p class="stats">Total inventory: <strong th:text="${totalInventory}">0</strong> books</p>
+
+    <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="book-grid">
+        <div class="book-card" th:each="book : ${books}">
+            <h2 th:text="${book.title}">Title</h2>
+            <p class="author" th:text="${book.author}">Author</p>
+            <p class="price" th:text="'$' + ${#numbers.formatDecimal(book.price, 1, 2)}">$0.00</p>
+            <p class="stock" th:classappend="${book.stock <= 3} ? 'low'" th:text="'In stock: ' + ${book.stock}">In stock: 0</p>
+            <form th:action="@{/purchase/{id}(id=${book.id})}" method="post">
+                <button type="submit" class="btn" th:disabled="${book.stock == 0}"
+                        th:classappend="${book.stock == 0} ? 'disabled'">
+                    <span th:if="${book.stock > 0}">Buy Now</span>
+                    <span th:if="${book.stock == 0}">Out of Stock</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
